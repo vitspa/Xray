@@ -1,0 +1,124 @@
+% WORLD VOLUME
+/ gate / world / geometry / setXLength 50. cm %the deafault
+material assigned is air
+/ gate / world / geometry / setYLength 50. cm
+/ gate / world / geometry / setZLength 50. cm
+% In this case we have modelled a miniaturized version
+of the scanner , for instance a small animal
+scanner
+% DEFINE THE SCANNER
+/ gate / world / daughters / name CTscanner % CTscanner is
+daughter ( contained ) of the world volume
+/ gate / world / daughters / insert cylinder %the scanner has
+a cylindrical shape
+/ gate / CTscanner / placement / setTranslation 0.00 0.00 100
+mm % positioning the scanner in the volume
+/ gate / CTscanner / geometry / setRmax 100 mm %Set the
+external radius of the cylinder
+/ gate / CTscanner / geometry / setRmin 86 mm %Set the
+internal radius of the cylinder
+/ gate / CTscanner / geometry / setHeight 18 mm %Set the
+height of the cylinder
+/ gate / CTscanner / setMaterial Air
+/ gate / CTscanner /vis/ forceWireframe % enable the
+visualization of the frame ( contour )
+/ gate / CTscanner /vis/ setColor white % color the frame in
+white
+% SCANNER CRYSTALS ENVELOPE
+/ gate / cylindricalPET / daughters / name box1
+/ gate / cylindricalPET / daughters / insert box
+/ gate / box1 / placement / setTranslation 91. 0 0 mm
+/ gate / box1 / geometry / setXLength 10. mm
+/ gate / box1 / geometry / setYLength 20 mm
+/ gate / box1 / geometry / setZLength 20 mm
+/ gate / box1 / setMaterial Air
+/ gate / box1 /vis/ setColor yellow
+/ gate / box1 /vis/ forceWireframe
+%NOW WE CAN PUT THE CRYSTAL INSIDE THIS BOX
+gate / box1 / daughters / name box2
+/ gate / box1 / daughters / insert box
+/ gate / box2 / geometry / setXLength 10. mm
+/ gate / box2 / geometry / setYLength 2. mm
+/ gate / box2 / geometry / setZLength 2. mm
+/ gate / box2 / setMaterial Silicon
+/ gate / box2 /vis/ setColor red
+/ gate / box2 /vis/ forceWireframe
+% MATRIX OF CRYSTALS
+/ gate / box2 / repeaters / insert cubicArray
+/ gate / box2 / cubicArray / setRepeatNumberX 1
+/ gate / box2 / cubicArray / setRepeatNumberY 8
+/ gate / box2 / cubicArray / setRepeatNumberZ 8
+/ gate / box2 / cubicArray / setRepeatVector 0. 2.25 2.25 mm
+% REPEAT THE BOXES ALL OVER THE CYLINDER
+/ gate / box1 / repeaters / insert ring
+/ gate / box1 / ring / setRepeatNumber 30
+% DEFINE A SENSITIVE DETECTOR
+/ gate / box2 / attachCrystalSD
+% PHANTOM
+/ gate / world / daughters / name Phantom
+/ gate / world / daughters / insert cylinder
+/ gate Phantom / setMaterial Water
+/ gate Phantom /vis/ setColor grey
+/ gate Phantom / geometry / setRmax 15. mm
+/ gate Phantom / geometry / setHeight 35. mm
+% DETECTOR2
+/ gate Phantom / attachPhantomSD
+% PHYSISCS
+/ gate / physics / addProcess PhotoElectric %PE
+/ gate / physics / processes / PhotoElectric / setModel
+StandardModel
+/ gate / physics / addProcess Compton % COMPTON
+/ gate / physics / processes / Compton / setModel PenelopeModel
+/ gate / physics / addProcess GammaConversion % PAIR
+PRODUCTION
+/ gate / physics / processes / GammaConversion / setModel
+PenelopeModel
+/ gate / physics / addProcess RayleighScattering
+/ gate / physics / processes / RayleighScattering / setModel
+PenelopeModel
+/ gate / physics / addProcess ElectronIonisation
+/ gate / physics / processes / ElectronIonisation / setModel
+StandardModel e-
+/ gate / physics / addProcess Bremsstrahlung
+/ gate / physics / processes / Bremsstrahlung / setModel
+StandardModel e-
+/ gate / physics / addProcess MultipleScattering e-
+/ gate / physics / processList Enabled
+/ gate / physics / processList Initialized
+% INITIALIZE
+/ gate /run/ initialize
+% S O U R C E
+/ gate / source / addSource XraySource
+/ gate / source / XraySource / setActivity 100000. becquerel
+% Activity dose
+% POSITION
+/ gate / source / XraySource /gps/ centre 0. 0. 0. cm %The
+position of the source distribution
+% PARTICLE
+/ gate / source / XraySource /gps/ particle gamma
+/ gate / source / XraySource /gps/ energytype Mono %
+Monoenergetic energy distribution
+/ gate / source / XraySource /gps/ monoenergy 70 keV
+% TYPE = Volume or Surface
+/ gate / source / XraySource /gps/ type Volume
+% SHAPE = Sphere or Cylinder
+/ gate / source / XraySource /gps/ shape Cylinder
+/ gate / source / XraySource /gps/ radius 0.5 mm
+/ gate / source / XraySource /gps/ halfz 25 mm
+% SET THE ANGULAR DISTRIBUTION OF EMISSION
+/ gate / source / XraySource /gps/ angtype iso
+% SET MIN AND MAX EMISSION ANGLES
+/ gate / source / XraySource /gps/ mintheta 0. deg
+/ gate / source / XraySource /gps/ maxtheta 180. deg %In
+this case , all particles have the same polar angle
+( theta ) of 0 degrees .
+/ gate / source / XraySource /gps/ minphi 0. deg % emission
+between 0 and 360 deg
+/ gate / source / XraySource /gps/ maxphi 360. deg
+/ gate / source / list
+% ACQUISITION
+/ gate / application / setTimeSlice 1. s
+/ gate / application / setTimeStart 0. s
+/ gate / application / setTimeStop 1. s
+% START the ACQUISITION
+/ gate / application / startDAQ
